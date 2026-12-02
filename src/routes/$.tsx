@@ -349,7 +349,12 @@ export const Route = createFileRoute("/$")({
     // One dynamic local SEO pattern covers product type, category, subcategory and family pages.
     const nodeName = family?.name || subcategory?.name || category?.name || type.name;
     const level = family ? "family" : subcategory ? "subcategory" : category ? "category" : "product type";
-    const title = `${nodeName}${category || subcategory ? " (Abuja FCT)" : " in Abuja, FCT, Nigeria"} | Prices & Products - SOLIDAS`;
+    const seoNodeName = category?.name === "Ceramics Tiles" ? "Ceramic Tiles" : nodeName;
+    const title = type && !category
+      ? `${type.name} (Abuja, FCT) | SOLIDAS`
+      : category && !subcategory
+        ? `${seoNodeName} (Abuja, FCT) | SOLIDAS`
+        : `${nodeName} | Products - SOLIDAS`;
     const description = buildLocalSeoDescription(nodeName, level, loaderData.products);
 
     const firstImage = loaderData.products[0]?.generated_studio_image || loaderData.products[0]?.image_url || "";
