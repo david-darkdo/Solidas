@@ -318,6 +318,23 @@ const hierarchyQuery = (splat: string, origin: string) =>
     },
   });
 
+
+const formatNaira = (value: number) =>
+  new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(value);
+
+function buildLocalSeoDescription(nodeName: string, level: string, products: any[]) {
+  const label = level === "family" ? "collection" : level;
+  const prices = (products ?? []).map((p: any) => Number(p.price)).filter((p: number) => Number.isFinite(p) && p > 0);
+  const minPrice = prices.length ? Math.min(...prices) : null;
+  const maxPrice = prices.length ? Math.max(...prices) : null;
+  const priceText = minPrice === null
+    ? "Request current prices and a tailored quotation"
+    : minPrice === maxPrice
+      ? `Listed prices from ${formatNaira(minPrice)}`
+      : `Listed prices from ${formatNaira(minPrice)} to ${formatNaira(maxPrice)}`;
+  return `Explore ${nodeName} ${label} at SOLIDAS in Abuja, FCT, Nigeria. Compare available products, materials and specifications. ${priceText}; confirm current stock, final pricing and nationwide delivery with our team.`;
+}
+
 export const Route = createFileRoute("/$")({
   loader: async ({ context, params }) => {
     const origin = typeof window !== "undefined" ? window.location.origin : getProductionOrigin();
@@ -329,23 +346,11 @@ export const Route = createFileRoute("/$")({
     const { type, category, subcategory, family } = loaderData;
     const origin = loaderData.origin || getProductionOrigin();
 
-    // Resolve dynamic fallback meta details
-    let title = "";
-    let description = "";
-
-    if (family) {
-      title = `${family.name} Collection — Premium ${category.name} | SOLIDAS`;
-      description = `Explore the beautiful ${family.name} collection of premium ${category.name} ${type.name} at Solidas Tiles and Marble. View available colors, finishes, and specs.`;
-    } else if (subcategory) {
-      title = `Luxury ${subcategory.name} ${category.name} ${type.name} | SOLIDAS`;
-      description = `Browse our catalog of premium ${subcategory.name} sized ${category.name} ${type.name} building materials curated by Solidas Tiles and Marble.`;
-    } else if (category) {
-      title = `Premium ${category.name} ${type.name} | SOLIDAS`;
-      description = `Discover high-quality, luxury ${category.name} ${type.name} building products at Solidas Tiles and Marble. Explore our curated collections.`;
-    } else {
-      title = `${type.name} Catalog | SOLIDAS`;
-      description = `Curated luxury ${type.name} collections and building materials. Discover premium tiles, doors, plumbing, and surfaces at Solidas Tiles and Marble.`;
-    }
+    // One dynamic local SEO pattern covers product type, category, subcategory and family pages.
+    const nodeName = family?.name || subcategory?.name || category?.name || type.name;
+    const level = family ? "family" : subcategory ? "subcategory" : category ? "category" : "product type";
+    const title = `${nodeName} in Abuja, FCT, Nigeria | Prices & Products - SOLIDAS`;
+    const description = buildLocalSeoDescription(nodeName, level, loaderData.products);
 
     const firstImage = loaderData.products[0]?.generated_studio_image || loaderData.products[0]?.image_url || "";
     const metaImageUrl = firstImage ? publicImageUrl(firstImage) : "";
@@ -444,16 +449,19 @@ function HierarchyLandingPage() {
 
         {/* Landing Page Header */}
         <div className="mt-5 border-b border-border pb-6">
-          <h1 className="font-display text-xs uppercase tracking-[0.2em] text-accent flex items-center gap-1.5">
+          <div className="font-display text-xs uppercase tracking-[0.2em] text-accent flex items-center gap-1.5">
             <Layers className="h-3.5 w-3.5" />
             {type.name} {category && `· ${category.name}`}
-          </h1>
-          <p className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          </div>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             {family ? family.name : subcategory ? subcategory.name : category ? category.name : type.name}
-          </p>
+          </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            {family?.custom_ai_prompt_override ||
-              `Browse our catalog of premium ${type.name.toLowerCase()} materials. Solidas Tiles and Marble curates state of the art finishes for custom builder specifications.`}
+            {buildLocalSeoDescription(
+              family?.name || subcategory?.name || category?.name || type.name,
+              family ? "family" : subcategory ? "subcategory" : category ? "category" : "product type",
+              products
+            )}
           </p>
         </div>
 
