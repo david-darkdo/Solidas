@@ -393,6 +393,12 @@ function HierarchyLandingPage() {
   const { data } = useSuspenseQuery(hierarchyQuery((params as any)._splat, ""));
   const { type, category, subcategory, family, products, childCategories, childSubcategories, childFamilies } = data;
   const origin = data.origin || getProductionOrigin();
+  const headingName = category?.name === "Ceramics Tiles" ? "Ceramic Tiles" : (family?.name || subcategory?.name || category?.name || type.name);
+  const mainHeading = !category
+    ? `${type.name} (Abuja, FCT)`
+    : category && !subcategory
+      ? `${headingName} (Abuja, FCT)`
+      : (family?.name || subcategory?.name || category?.name || type.name);
 
   // Build visual breadcrumbs array
   const breadcrumbs = [
@@ -459,7 +465,7 @@ function HierarchyLandingPage() {
             {type.name} {category && `· ${category.name}`}
           </div>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            {family ? family.name : subcategory ? subcategory.name : category ? category.name : type.name}
+            {mainHeading}
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             {buildLocalSeoDescription(
